@@ -1,0 +1,170 @@
+
+/* ========================================
+   CONFIGURAÇÕES GERAIS
+======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f3f5f8;
+    color: #263238;
+    min-height: 100vh;
+}
+
+/* ========================================
+   CABEÇALHO
+======================================== */
+
+header {
+    background-color: #005ca9;
+    color: white;
+    padding: 28px 40px;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+header p {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* ========================================
+   CONTEÚDO PRINCIPAL
+======================================== */
+
+main {
+    width: 90%;
+    max-width: 650px;
+    margin: 50px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+main h2 {
+    color: #005ca9;
+    margin-bottom: 15px;
+    font-size: 25px;
+}
+
+main > section > p {
+    line-height: 1.6;
+    margin-bottom: 25px;
+    color: #59656d;
+}
+
+/* ========================================
+   FORMULÁRIO
+======================================== */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+form label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd3da;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 15px;
+}
+
+select:focus {
+    outline: 2px solid #005ca9;
+    border-color: #005ca9;
+}
+
+input[type="checkbox"] {
+    margin-right: 8px;
+    accent-color: #005ca9;
+}
+
+/* ========================================
+   BOTÕES
+======================================== */
+
+button {
+    padding: 14px 20px;
+    background-color: #005ca9;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background-color: #00477f;
+}
+
+button:disabled {
+    background-color: #aab6c0;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   MENSAGENS E RESULTADOS
+======================================== */
+
+section p {
+    line-height: 1.6;
+}
+
+section h3 {
+    margin: 20px 0;
+    color: #005ca9;
+    font-size: 20px;
+}
+
+section > div {
+    margin: 20px 0;
+    padding: 20px;
+    background-color: #f3f7fb;
+    border-radius: 8px;
+}
+
+section > div p {
+    margin: 10px 0;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 22px;
+    }
+
+    main {
+        width: 94%;
+        margin: 25px auto;
+        padding: 22px;
+    }
+
+    main h2 {
+        font-size: 22px;
+    }
+
+}
