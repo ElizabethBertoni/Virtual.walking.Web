@@ -1,32 +1,7 @@
-
-/*
- * api.js
- *
- * Centraliza a comunicação do frontend com o backend.
- *
- * Enquanto o backend não estiver pronto, utilizamos dados simulados.
- * Quando a API Java estiver disponível, basta alterar USE_MOCK_API.
- */
-
 (function () {
     'use strict';
 
-    // CONFIGURAÇÃO
-    const API_BASE_URL = '/poupatempo/api';
-
-    // true  = utiliza dados simulados
-    // false = utiliza o backend Java
-    const USE_MOCK_API = true;
-
-    // Dados temporários para desenvolvimento
-    const tiposSimulados = [
-        { id: 1, nome: 'Emissão de documentos' },
-        { id: 2, nome: 'Serviços de habilitação' },
-        { id: 3, nome: 'Serviços de veículos' }
-    ];
-
-    let proximoNumero = 1;
-    const senhasSimuladas = [];
+    const API_BASE_URL = 'http://localhost:8080/poupatempo/api';
 
     /*
      * Realiza uma requisição HTTP ao backend.
@@ -46,7 +21,16 @@
         );
 
         if (!resposta.ok) {
-            const mensagem = await resposta.text();
+            const texto = await resposta.text();
+
+            let mensagem = texto;
+
+            try {
+                const erro = JSON.parse(texto);
+                mensagem = erro.erro || erro.message || texto;
+            } catch {
+                // Mantém a mensagem original caso não seja JSON.
+            }
 
             throw new Error(
                 mensagem || `Erro HTTP: ${resposta.status}`
@@ -61,39 +45,36 @@
     }
 
     /*
-     * Implementação simulada dos serviços.
+     * Serviços utilizados pelas interfaces.
      */
-    const simulacao = {
+    const API = {
+
+        // GET /api/tipos-atendimento
         async getTipos() {
-            return tiposSimulados;
+            return requisicao('/tipos-atendimento');
         },
 
-        async emitirSenha(dados) {
-            const tipo = tiposSimulados.find(
-                item => item.id === Number(dados.tipoId)
-            );
-
-            if (!tipo) {
-                throw new Error('Tipo de atendimento inválido.');
-            }
-
-            const senha = {
-                id: senhasSimuladas.length + 1,
-                numero: String(proximoNumero++).padStart(3, '0'),
-                tipoId: tipo.id,
-                tipo: tipo.nome,
-                prioridade: Boolean(dados.prioridade),
-                pessoasAFrente: senhasSimuladas.length,
-                status: 'AGUARDANDO'
-            };
-
-            senhasSimuladas.push(senha);
-
-            return senha;
+        // GET /api/guiches
+        async getGuiches() {
+            return requisicao('/guiches');
         },
 
+        // GET /api/guiches/{id}/tipos
+        async getTiposGuiche(guicheId) {
+            return requisicao(`/guiches/${guicheId}/tipos`);
+        },
+
+        // GET /api/senhas
+        async getSenhas() {
+            return requisicao('/senhas');
+        },
+
+        // GET /api/senhas
+        // Localiza uma senha pelo ID na lista retornada pelo backend.
         async getSenha(id) {
-            const senha = senhasSimuladas.find(
+            const senhas = await this.getSenhas();
+
+            const senha = senhas.find(
                 item => item.id === Number(id)
             );
 
@@ -104,159 +85,104 @@
             return senha;
         },
 
-        async getFila(guicheId) {
-            return senhasSimuladas.filter(
-                senha => senha.status === 'AGUARDANDO'
-            );
-        },
-
-        async chamarProxima(guicheId) {
-            const senha = senhasSimuladas.find(
-                item => item.status === 'AGUARDANDO'
-            );
-
-            if (!senha) {
-                return null;
-            }
-
-            senha.status = 'CHAMADA';
-            senha.guicheId = guicheId;
-
-            return senha;
-        },
-
-        async iniciar(id) {
-            return alterarStatus(id, 'EM_ATENDIMENTO');
-        },
-
-        async finalizar(id) {
-            return alterarStatus(id, 'FINALIZADA');
-        },
-
-        async ausente(id) {
-            return alterarStatus(id, 'AUSENTE');
-        },
-
-        async getPainel() {
-            return {
-                atual: senhasSimuladas.find(
-                    senha => senha.status === 'CHAMADA'
-                ) || null,
-
-                recentes: senhasSimuladas
-                    .filter(senha =>
-                        ['CHAMADA', 'EM_ATENDIMENTO', 'FINALIZADA', 'AUSENTE']
-                            .includes(senha.status)
-                    )
-                    .slice(-5)
-                    .reverse()
-            };
-        }
-    };
-
-    function alterarStatus(id, status) {
-        const senha = senhasSimuladas.find(
-            item => item.id === Number(id)
-        );
-
-        if (!senha) {
-            throw new Error('Senha não encontrada.');
-        }
-
-        senha.status = status;
-
-        return senha;
-    }
-
-    /*
-     * Serviços públicos utilizados pelas interfaces.
-     */
-    const API = {
-        async getTipos() {
-            if (USE_MOCK_API) {
-                return simulacao.getTipos();
-            }
-
-            return requisicao('/tipos');
-        },
-
+        // POST /api/senhas
         async emitirSenha(dados) {
-            if (USE_MOCK_API) {
-                return simulacao.emitirSenha(dados);
-            }
-
             return requisicao('/senhas', {
                 method: 'POST',
-                body: JSON.stringify(dados)
+                body: JSON.stringify({
+                    tipoAtendimentoId: Number(dados.tipoAtendimentoId),
+                    prioridade: Boolean(dados.prioridade)
+                })
             });
         },
 
-        async getSenha(id) {
-            if (USE_MOCK_API) {
-                return simulacao.getSenha(id);
-            }
-
-            return requisicao(`/senhas/${id}`);
-        },
+        /*
+         * Monta a fila a partir das senhas existentes e
+         * dos tipos de atendimento permitidos no guichê.
+         *
+         * A seleção da próxima senha continua sendo
+         * responsabilidade exclusiva do backend.
+         */
 
         async getFila(guicheId) {
-            if (USE_MOCK_API) {
-                return simulacao.getFila(guicheId);
-            }
-
-            return requisicao(`/fila/${guicheId}`);
+            return requisicao(
+                `/senhas/fila?guicheId=${Number(guicheId)}`
+            );
         },
+        /*
+         * As operações abaixo aguardam a confirmação
+         * das respectivas rotas do backend.
+         */
 
+       
+        /*
+        * Chama a próxima senha compatível com o guichê.
+        * POST /api/senhas/chamar-proxima
+        */
         async chamarProxima(guicheId) {
-            if (USE_MOCK_API) {
-                return simulacao.chamarProxima(guicheId);
-            }
-
-            return requisicao(`/guiches/${guicheId}/chamar`, {
-                method: 'POST'
+            return requisicao('/senhas/chamar-proxima', {
+                method: 'POST',
+                body: JSON.stringify({
+                    guicheId: Number(guicheId)
+                })
             });
         },
 
-        async iniciar(id) {
-            if (USE_MOCK_API) {
-                return simulacao.iniciar(id);
-            }
+        async getPessoasAFrente(senhaId) {
+            return requisicao(`/senhas/${Number(senhaId)}/a-frente`);
+        },
 
-            return requisicao(`/senhas/${id}/iniciar`, {
-                method: 'POST'
+        /*
+        * Inicia o atendimento de uma senha.
+        * PUT /api/senhas/{id}/iniciar
+        */
+        async iniciar(senhaId, guicheId) {
+            return requisicao(`/senhas/${senhaId}/iniciar`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    guicheId: Number(guicheId)
+                })
             });
         },
 
-        async finalizar(id) {
-            if (USE_MOCK_API) {
-                return simulacao.finalizar(id);
-            }
-
-            return requisicao(`/senhas/${id}/finalizar`, {
-                method: 'POST'
+        /*
+        * Finaliza o atendimento de uma senha.
+        * PUT /api/senhas/{id}/finalizar
+        */
+        async finalizar(senhaId, guicheId) {
+            return requisicao(`/senhas/${senhaId}/finalizar`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    guicheId: Number(guicheId)
+                })
             });
         },
 
-        async ausente(id) {
-            if (USE_MOCK_API) {
-                return simulacao.ausente(id);
-            }
-
-            return requisicao(`/senhas/${id}/ausente`, {
-                method: 'POST'
+        /*
+        * Marca uma senha como ausente.
+        * PUT /api/senhas/{id}/ausente
+        */
+        async ausente(senhaId, guicheId) {
+            return requisicao(`/senhas/${senhaId}/ausente`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    guicheId: Number(guicheId)
+                })
             });
         },
+
+
 
         async getPainel() {
-            if (USE_MOCK_API) {
-                return simulacao.getPainel();
-            }
+            const senhas = await this.getSenhas();
 
-            return requisicao('/painel');
-        }
+            return senhas
+                .filter(senha => senha.chamadoEm != null)
+                .sort((a, b) => Number(b.id) - Number(a.id));
+        },
     };
 
-    // Disponibiliza os serviços para os demais arquivos JavaScript.
+    // Disponibiliza os serviços globalmente.
     window.API = API;
 
 })();

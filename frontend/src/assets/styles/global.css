@@ -166,5 +166,114 @@ section > div p {
     main h2 {
         font-size: 22px;
     }
+}
 
+.navegacao {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+}
+
+.navegacao .link-navegacao {
+    display: inline-block;
+    text-decoration: none;
+    color: #005ca9;
+    background-color: transparent;
+    padding: 10px 18px;
+    border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.navegacao .link-navegacao:hover {
+    background-color: #e0e0e0;
+    color: #003f75;
+}
+
+.navegacao .link-navegacao.ativo {
+    background-color: #005ca9;
+    color: #ffffff;
+}
+
+.navegacao .link-navegacao.ativo:hover {
+    background-color: #004780;
+    color: #ffffff;
+}
+
+.painel-guiches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 30px;
+}
+
+.card-guiche {
+    min-height: 280px;
+    padding: 35px 20px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    text-align: center;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-guiche h2 {
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+}
+
+.card-guiche h1 {
+    font-size: 3.5rem;
+    margin: 25px 0;
+}
+
+.card-guiche p {
+    font-size: 1.1rem;
+    margin: 8px 0;
+}
+
+@media (max-width: 700px) {
+    .painel-guiches {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========================================
+   PAINEL DE CHAMADAS
+======================================== */
+
+.main-painel {
+    max-width: 1400px;
+    width: 95%;
+}
+
+.painel-guiches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 30px;
+    width: 100%;
+}
+
+.card-guiche {
+    min-height: 320px;
+    padding: 35px 25px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    text-align: center;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 700px) {
+    .painel-guiches {
+        grid-template-columns: 1fr;
+    }
 }

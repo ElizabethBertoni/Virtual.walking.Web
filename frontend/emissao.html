@@ -20,6 +20,20 @@
             <p>Sistema de Atendimento</p>
         </header>
 
+        <nav class="navegacao">
+            <a href="./emissao.html" class="link-navegacao ativo" aria-current="page">
+                Emissão de senhas
+            </a>
+
+            <a href="./painel.html" class="link-navegacao">
+                Painel de chamadas
+            </a>
+
+            <a href="./atendente.html" class="link-navegacao">
+                Área do atendente
+            </a>
+        </nav>
+
         <main>
 
             <section v-if="!senhaEmitida">
@@ -102,9 +116,9 @@
                     <p>
                         {{ senhaEmitida.numero }}
                     </p>
-
+                    
                     <p>
-                        Serviço: {{ senhaEmitida.tipo }}
+                        Serviço: {{ nomeTipoSenha() }}
                     </p>
 
                     <p>
@@ -114,7 +128,18 @@
 
                     <p>
                         Pessoas à frente:
-                        {{ senhaEmitida.pessoasAFrente }}
+                        
+                        <span v-if="carregandoPosicao">
+                            Calculando posição...
+                        </span>
+
+                        <span v-else-if="erroPosicao">
+                            {{ erroPosicao }}
+                        </span>
+
+                        <span v-else-if="pessoasAFrente !== null">
+                            {{ pessoasAFrente }}
+                        </span>
                     </p>
                 </div>
 

@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Atendimento | Poupatempo</title>
+
+    <link rel="stylesheet" href="./src/assets/styles/global.css">
+</head>
+
+<body>
+
+    <div id="app">
+
+        <header>
+            <h1>Poupatempo</h1>
+            <p>Sistema de Atendimento</p>
+        </header>
+
+        <nav class="navegacao">
+            <a href="./emissao.html" class="link-navegacao">
+                Emissão de senhas
+            </a>
+
+            <a href="./painel.html" class="link-navegacao">
+                Painel de chamadas
+            </a>
+
+            <a href="./atendente.html" class="link-navegacao ativo"  aria-current="page">
+                Área do atendente
+            </a>
+        </nav>
+
+        <main>
+
+            <section>
+                <h2>Área do atendente</h2>
+
+                <div>
+                    <label for="guiche">Selecione seu guichê:</label>
+
+                    <select
+                        id="guiche"
+                        v-model="guicheSelecionado"
+                        @change="selecionarGuiche"
+                        :disabled="carregandoGuiches || executandoOperacao"
+                    >
+                        <option disabled value="">
+                            Selecione um guichê
+                        </option>
+
+                        <option
+                            v-for="guiche in guiches"
+                            :key="guiche.id"
+                            :value="guiche.id"
+                        >
+                            {{ guiche.nome }}
+                        </option>
+                    </select>
+
+                    <p v-if="carregandoGuiches">
+                        Carregando guichês...
+                    </p>
+                </div>
+
+                <p v-if="erro">
+                    {{ erro }}
+                </p>
+
+                <p v-if="mensagem">
+                    {{ mensagem }}
+                </p>
+
+            </section>
+
+            <section v-if="guicheSelecionado">
+
+                <h3>Atendimento atual</h3>
+
+                <div v-if="senhaAtual">
+
+                    <h2>
+                        <strong>{{ senhaAtual.numero }}</strong>
+                    </h2>
+
+                    <p>
+                        Serviço:
+                        {{ nomeTipo(senhaAtual.tipoAtendimentoId) }}
+                    </p>
+
+                    <p>
+                        Prioridade:
+                        {{ senhaAtual.prioridade ? 'Sim' : 'Não' }}
+                    </p>
+
+                    <p>
+                        Status:
+                        {{ senhaAtual.status === 'CHAMADA'
+                            ? 'Aguardando comparecimento'
+                            : 'Em atendimento' }}
+                    </p>
+
+                    <button
+                        v-if="senhaAtual.status === 'CHAMADA'"
+                        @click="iniciarAtendimento"
+                        :disabled="executandoOperacao"
+                    >
+                        Iniciar atendimento
+                    </button>
+
+                    <button
+                        v-if="senhaAtual.status === 'CHAMADA'"
+                        @click="marcarAusente"
+                        :disabled="executandoOperacao"
+                    >
+                        Marcar como ausente
+                    </button>
+
+                    <button
+                        v-if="senhaAtual.status === 'EM_ATENDIMENTO'"
+                        @click="finalizarAtendimento"
+                        :disabled="executandoOperacao"
+                    >
+                        Finalizar atendimento
+                    </button>
+
+                </div>
+
+                <div v-else>
+
+                    <p>
+                        Nenhuma senha está sendo atendida neste guichê.
+                    </p>
+
+                    <button
+                        @click="chamarProxima"
+                        :disabled="executandoOperacao"
+                    >
+                        Chamar próxima senha
+                    </button>
+
+                </div>
+
+            </section>
+
+            <section v-if="guicheSelecionado">
+
+                <h3>Tipos de atendimento disponíveis</h3>
+
+                <ul>
+                    <li
+                        v-for="tipo in tiposGuiche"
+                        :key="tipo.id"
+                    >
+                        {{ tipo.nome }}
+                    </li>
+                </ul>
+
+                <h3>Fila de atendimento</h3>
+
+                <p v-if="carregandoFila">
+                    Carregando fila...
+                </p>
+
+                <p v-else-if="fila.length === 0">
+                    Não há senhas aguardando atendimento.
+                </p>
+
+                <div v-else>
+
+                    <div
+                        v-for="senha in fila"
+                        :key="senha.id"
+                    >
+                        <p>
+                            <strong>{{ senha.numero }}</strong>
+                        </p>
+
+                        <p>
+                            {{ nomeTipo(senha.tipoAtendimentoId) }}
+                        </p>
+
+                        <p>
+                            Prioridade:
+                            {{ senha.prioridade ? 'Sim' : 'Não' }}
+                        </p>
+
+                        <hr>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="./src/js/services/api.js"></script>
+    <script src="./src/js/atendente.js"></script>
+
+</body>
+</html>

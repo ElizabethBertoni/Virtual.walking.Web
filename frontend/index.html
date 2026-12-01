@@ -1,28 +1,53 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Poupatempo - Sistema de Atendimento</title>
+
+    <title>Poupatempo | Início</title>
+
+    <link rel="stylesheet" href="./src/assets/styles/global.css">
 </head>
+
 <body>
+
     <div id="app">
-        <h1>{{ mensagem }}</h1>
+
+        <header>
+            <h1>Poupatempo</h1>
+            <p>Sistema de gerenciamento de atendimento</p>
+        </header>
+
+        <main class="home">
+
+            <h2>Bem-vindo!</h2>
+            <p>Selecione uma das opções para continuar.</p>
+
+            <section class="home-opcoes">
+
+                <a href="./emissao.html" class="home-card">
+                    <h3>Emissão de senhas</h3>
+                    <p>Retire uma senha para atendimento.</p>
+                </a>
+
+                <a href="./painel.html" class="home-card">
+                    <h3>Painel de chamadas</h3>
+                    <p>Consulte as senhas chamadas nos guichês.</p>
+                </a>
+
+                <a href="./atendente.html" class="home-card">
+                    <h3>Atendimento</h3>
+                    <p>Gerencie a fila e realize os atendimentos.</p>
+                </a>
+
+            </section>
+
+        </main>
+
     </div>
 
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-
-    <script>
-        const { createApp } = Vue;
-
-        createApp({
-            data() {
-                return {
-                    mensagem: 'Sistema Poupatempo funcionando!'
-                };
-            }
-        }).mount('#app');
-    </script>
 </body>
 </html>
+```
