@@ -77,6 +77,193 @@ public class SenhaDAO {
         }
     }
 
+    public List<Senha> listarFilaOrdenada(int guicheId) throws SQLException {
+
+        List<Senha> prioritarias = new ArrayList<>();
+        List<Senha> normais = new ArrayList<>();
+        List<Senha> filaOrdenada = new ArrayList<>();
+
+        int prioritariasConsecutivas;
+
+       try (Connection conexao = ConnectionFactory.getConnection()) {
+
+            // Consulta o contador atual de prioridades do guichê.
+            String sqlGuiche = """
+                SELECT prioritarias_consecutivas
+                FROM guiches
+                WHERE id = ?
+                AND ativo = TRUE
+            """;
+
+            try (PreparedStatement stmt = conexao.prepareStatement(sqlGuiche)) {
+
+                stmt.setInt(1, guicheId);
+
+                try (ResultSet resultado = stmt.executeQuery()) {
+
+                    if (!resultado.next()) {
+                        throw new SQLException("Guichê inexistente ou inativo.");
+                    }
+
+                    prioritariasConsecutivas =
+                        resultado.getInt("prioritarias_consecutivas");
+                }
+            }
+
+            // Consulta as senhas compatíveis que estão aguardando.
+            String sqlSenhas = """
+                SELECT s.id, s.numero, s.tipo_atendimento_id,
+                    s.prioridade, s.status, s.guiche_id,
+                    s.criado_em, s.chamado_em,
+                    s.iniciado_em, s.finalizado_em
+                FROM senhas s
+                INNER JOIN guiche_tipos_atendimento gt
+                    ON gt.tipo_atendimento_id = s.tipo_atendimento_id
+                WHERE gt.guiche_id = ?
+                AND s.status = 'AGUARDANDO'
+                ORDER BY s.criado_em, s.id
+            """;
+
+            try (PreparedStatement stmt = conexao.prepareStatement(sqlSenhas)) {
+
+                stmt.setInt(1, guicheId);
+
+                try (ResultSet resultado = stmt.executeQuery()) {
+
+                    while (resultado.next()) {
+
+                        Senha senha = new Senha(
+                            resultado.getInt("id"),
+                            resultado.getString("numero"),
+                            resultado.getInt("tipo_atendimento_id"),
+                            resultado.getBoolean("prioridade"),
+                            resultado.getString("status"),
+                            (Integer) resultado.getObject("guiche_id"),
+                            resultado.getTimestamp("criado_em"),
+                            resultado.getTimestamp("chamado_em"),
+                            resultado.getTimestamp("iniciado_em"),
+                            resultado.getTimestamp("finalizado_em")
+                        );
+
+                        if (senha.isPrioridade()) {
+                            prioritarias.add(senha);
+                        } else {
+                            normais.add(senha);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Simula a ordem em que chamarProxima() selecionaria as senhas.
+        while (!prioritarias.isEmpty() || !normais.isEmpty()) {
+
+            Senha proximaSenha = null;
+
+            if (prioritariasConsecutivas >= 2 && !normais.isEmpty()) {
+
+                proximaSenha = normais.remove(0);
+
+            } else if (!prioritarias.isEmpty()) {
+
+                proximaSenha = prioritarias.remove(0);
+
+            } else if (!normais.isEmpty()) {
+
+                proximaSenha = normais.remove(0);
+            }
+
+            if (proximaSenha == null) {
+                break;
+            }
+
+            filaOrdenada.add(proximaSenha);
+
+            if (proximaSenha.isPrioridade()) {
+                prioritariasConsecutivas++;
+            } else {
+                prioritariasConsecutivas = 0;
+            }
+        }
+
+        return filaOrdenada;
+    }
+    
+    
+    public Integer contarSenhasAFrente(int senhaId) throws SQLException {
+
+        List<Senha> prioritarias = new ArrayList<>();
+        List<Senha> normais = new ArrayList<>();
+
+        String sql = """
+            SELECT id, numero, tipo_atendimento_id, prioridade,
+                status, guiche_id, criado_em, chamado_em,
+                iniciado_em, finalizado_em
+            FROM senhas
+            WHERE status = 'AGUARDANDO'
+            ORDER BY criado_em, id
+        """;
+
+        try (
+            Connection conexao = ConnectionFactory.getConnection();
+            PreparedStatement stmt = conexao.prepareStatement(sql);
+            ResultSet resultado = stmt.executeQuery()
+        ) {
+
+            while (resultado.next()) {
+
+                Senha senha = new Senha(
+                    resultado.getInt("id"),
+                    resultado.getString("numero"),
+                    resultado.getInt("tipo_atendimento_id"),
+                    resultado.getBoolean("prioridade"),
+                    resultado.getString("status"),
+                    (Integer) resultado.getObject("guiche_id"),
+                    resultado.getTimestamp("criado_em"),
+                    resultado.getTimestamp("chamado_em"),
+                    resultado.getTimestamp("iniciado_em"),
+                    resultado.getTimestamp("finalizado_em")
+                );
+
+                if (senha.isPrioridade()) {
+                    prioritarias.add(senha);
+                } else {
+                    normais.add(senha);
+                }
+            }
+        }
+
+        int prioritariasConsecutivas = 0;
+        int pessoasAFrente = 0;
+
+        while (!prioritarias.isEmpty() || !normais.isEmpty()) {
+
+            Senha proximaSenha;
+
+            if (prioritariasConsecutivas >= 2 && !normais.isEmpty()) {
+                proximaSenha = normais.remove(0);
+            } else if (!prioritarias.isEmpty()) {
+                proximaSenha = prioritarias.remove(0);
+            } else {
+                proximaSenha = normais.remove(0);
+            }
+
+            if (proximaSenha.getId() == senhaId) {
+                return pessoasAFrente;
+            }
+
+            pessoasAFrente++;
+
+            if (proximaSenha.isPrioridade()) {
+                prioritariasConsecutivas++;
+            } else {
+                prioritariasConsecutivas = 0;
+            }
+        }
+
+        return null;
+    }
+
     public Senha chamarProxima(int guicheId) throws SQLException {
 
         try (Connection conexao = ConnectionFactory.getConnection()) {

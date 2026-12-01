@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Emissão de Senhas | Poupatempo</title>
+
+    <link rel="stylesheet" href="./src/assets/styles/global.css">
+</head>
+
+<body>
+
+    <div id="app">
+
+        <header>
+            <h1>Poupatempo</h1>
+            <p>Sistema de Atendimento</p>
+        </header>
+
+        <nav class="navegacao">
+            <a href="./emissao.html" class="link-navegacao ativo" aria-current="page">
+                Emissão de senhas
+            </a>
+
+            <a href="./painel.html" class="link-navegacao">
+                Painel de chamadas
+            </a>
+
+            <a href="./atendente.html" class="link-navegacao">
+                Área do atendente
+            </a>
+        </nav>
+
+        <main>
+
+            <section v-if="!senhaEmitida">
+
+                <h2>Emissão de Senhas</h2>
+
+                <p>
+                    Selecione o serviço que deseja realizar
+                    para receber sua senha de atendimento.
+                </p>
+
+                <form @submit.prevent="emitirSenha">
+
+                    <div>
+                        <label for="tipo">
+                            Tipo de atendimento
+                        </label>
+
+                        <select
+                            id="tipo"
+                            v-model="tipoSelecionado"
+                            :disabled="carregandoTipos || emitindoSenha"
+                        >
+                            <option disabled value="">
+                                Selecione um serviço
+                            </option>
+
+                            <option
+                                v-for="tipo in tipos"
+                                :key="tipo.id"
+                                :value="tipo.id"
+                            >
+                                {{ tipo.nome }}
+                            </option>
+                        </select>
+
+                        <p v-if="carregandoTipos">
+                            Carregando serviços...
+                        </p>
+
+                        <p v-else-if="tipos.length === 0">
+                            Nenhum serviço disponível.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label>
+                            <input
+                                type="checkbox"
+                                v-model="prioridade"
+                                :disabled="emitindoSenha"
+                            >
+
+                            Tenho direito a atendimento prioritário.
+                        </label>
+                    </div>
+
+                    <p v-if="erro">
+                        {{ erro }}
+                    </p>
+
+                    <button
+                        type="submit"
+                        :disabled="emitindoSenha || carregandoTipos || tipos.length === 0"
+                    >
+                        {{ emitindoSenha ? 'Emitindo...' : 'Emitir senha' }}
+                    </button>
+
+                </form>
+
+            </section>
+
+            <section v-else>
+
+                <h2>Senha emitida com sucesso!</h2>
+
+                <div>
+                    <h3>Sua senha</h3>
+
+                    <p>
+                        {{ senhaEmitida.numero }}
+                    </p>
+                    
+                    <p>
+                        Serviço: {{ nomeTipoSenha() }}
+                    </p>
+
+                    <p>
+                        Prioridade:
+                        {{ senhaEmitida.prioridade ? 'Sim' : 'Não' }}
+                    </p>
+
+                    <p>
+                        Pessoas à frente:
+                        
+                        <span v-if="carregandoPosicao">
+                            Calculando posição...
+                        </span>
+
+                        <span v-else-if="erroPosicao">
+                            {{ erroPosicao }}
+                        </span>
+
+                        <span v-else-if="pessoasAFrente !== null">
+                            {{ pessoasAFrente }}
+                        </span>
+                    </p>
+                </div>
+
+                <button @click="novaEmissao">
+                    Emitir outra senha
+                </button>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="./src/js/services/api.js"></script>
+    <script src="./src/js/emissao.js"></script>
+
+</body>
+</html>

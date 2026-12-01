@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Painel de Chamadas | Poupatempo</title>
+
+    <link rel="stylesheet" href="./src/assets/styles/global.css">
+</head>
+
+<body>
+
+    <div id="app">
+
+        <header>
+            <h1>Poupatempo</h1>
+            <p>Painel de chamadas</p>
+        </header>
+
+         <nav class="navegacao">
+            <a href="./emissao.html" class="link-navegacao">
+                Emissão de senhas
+            </a>
+
+            <a href="./painel.html" class="link-navegacao ativo" aria-current="page">
+                Painel de chamadas
+            </a>
+
+            <a href="./atendente.html" class="link-navegacao">
+                Área do atendente
+            </a>
+        </nav>
+
+
+        <main class="main-painel">
+
+
+        <section>
+            <h2>Chamadas por guichê</h2>
+
+            <div class="painel-guiches">
+                <div
+                    class="card-guiche"
+                    v-for="guiche in chamadasPorGuiche"
+                    :key="guiche.guicheId"
+                >
+                    <h2>Guichê {{ guiche.guicheId }}</h2>
+
+                    <div v-if="guiche.senha">
+                        <h1>{{ guiche.senha.numero }}</h1>
+
+                        <p>
+                            Serviço: {{ nomeTipo(guiche.senha.tipoAtendimentoId) }}
+                        </p>
+
+                        <p>
+                            Status:
+                            {{ guiche.senha.status === 'CHAMADA'
+                                ? 'Aguardando comparecimento'
+                                : 'Em atendimento'
+                            }}
+                        </p>
+                    </div>
+
+                    <p v-else>
+                        Nenhuma senha chamada neste guichê.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+
+            <h2>Últimas chamadas</h2>
+
+            <p v-if="ultimasChamadas.length === 0">
+                Ainda não há chamadas anteriores.
+            </p>
+
+            <div v-else>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Senha</th>
+                            <th>Guichê</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr
+                            v-for="senha in ultimasChamadas"
+                            :key="senha.id"
+                        >
+                             <td>{{ senha.numero }}</td>
+                             <td>{{ senha.guicheId }}</td>
+                            <td>{{ senha.status }}</td>
+                         </tr>
+                     </tbody>
+                 </table>
+
+             </div>
+
+        </section>
+
+        <p v-if="erro">
+            {{ erro }}
+        </p>
+
+            
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="./src/js/services/api.js"></script>
+    <script src="./src/js/painel.js"></script>
+
+</body>
+</html>
