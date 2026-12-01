@@ -25,9 +25,7 @@ createApp({
     },
 
     methods: {
-        /*
-         * Busca os tipos de atendimento disponíveis.
-         */
+
         async carregarTipos() {
             this.carregandoTipos = true;
             this.erro = null;
@@ -44,9 +42,7 @@ createApp({
             }
         },
 
-        /*
-         * Solicita a emissão de uma senha.
-         */
+
         async emitirSenha() {
             if (!this.tipoSelecionado) {
                 this.erro = 'Selecione um tipo de atendimento.';
@@ -105,9 +101,7 @@ createApp({
             }
         },
 
-        /*
-         * Obtém o nome do serviço associado à senha emitida.
-         */
+
         nomeTipoSenha() {
             const tipo = this.tipos.find(
                 tipo => Number(tipo.id) ===
@@ -117,9 +111,6 @@ createApp({
             return tipo ? tipo.nome : 'Não identificado';
         },
 
-        /*
-         * Emissão de uma nova senha.
-         */
         novaEmissao() {
             this.senhaEmitida = null;
             this.pessoasAFrente = null;

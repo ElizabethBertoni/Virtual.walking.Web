@@ -3,9 +3,7 @@
 
     const API_BASE_URL = 'http://localhost:8080/poupatempo/api';
 
-    /*
-     * Realiza uma requisição HTTP ao backend.
-     */
+
     async function requisicao(endpoint, options = {}) {
         const configuracao = {
             ...options,
@@ -44,9 +42,6 @@
         return resposta.json();
     }
 
-    /*
-     * Serviços utilizados pelas interfaces.
-     */
     const API = {
 
         // GET /api/tipos-atendimento
@@ -96,29 +91,12 @@
             });
         },
 
-        /*
-         * Monta a fila a partir das senhas existentes e
-         * dos tipos de atendimento permitidos no guichê.
-         *
-         * A seleção da próxima senha continua sendo
-         * responsabilidade exclusiva do backend.
-         */
-
-        async getFila(guicheId) {
+  async getFila(guicheId) {
             return requisicao(
                 `/senhas/fila?guicheId=${Number(guicheId)}`
             );
         },
-        /*
-         * As operações abaixo aguardam a confirmação
-         * das respectivas rotas do backend.
-         */
 
-       
-        /*
-        * Chama a próxima senha compatível com o guichê.
-        * POST /api/senhas/chamar-proxima
-        */
         async chamarProxima(guicheId) {
             return requisicao('/senhas/chamar-proxima', {
                 method: 'POST',
@@ -132,10 +110,6 @@
             return requisicao(`/senhas/${Number(senhaId)}/a-frente`);
         },
 
-        /*
-        * Inicia o atendimento de uma senha.
-        * PUT /api/senhas/{id}/iniciar
-        */
         async iniciar(senhaId, guicheId) {
             return requisicao(`/senhas/${senhaId}/iniciar`, {
                 method: 'PUT',
@@ -145,10 +119,6 @@
             });
         },
 
-        /*
-        * Finaliza o atendimento de uma senha.
-        * PUT /api/senhas/{id}/finalizar
-        */
         async finalizar(senhaId, guicheId) {
             return requisicao(`/senhas/${senhaId}/finalizar`, {
                 method: 'PUT',
@@ -158,10 +128,6 @@
             });
         },
 
-        /*
-        * Marca uma senha como ausente.
-        * PUT /api/senhas/{id}/ausente
-        */
         async ausente(senhaId, guicheId) {
             return requisicao(`/senhas/${senhaId}/ausente`, {
                 method: 'PUT',

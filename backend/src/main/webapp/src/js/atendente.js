@@ -36,9 +36,7 @@ createApp({
 
     methods: {
 
-        /*
-         * Carrega os guichês disponíveis.
-         */
+
         async carregarGuiches() {
             this.carregandoGuiches = true;
             this.erro = null;
@@ -53,9 +51,7 @@ createApp({
             }
         },
 
-        /*
-         * Carrega os tipos de atendimento.
-         */
+
         async carregarTipos() {
             try {
                 this.tipos = await API.getTipos();
@@ -65,9 +61,7 @@ createApp({
             }
         },
 
-        /*
-         * Executa quando um guichê é selecionado.
-         */
+
         async selecionarGuiche() {
             this.pararAtualizacaoAutomatica();
 
@@ -94,9 +88,7 @@ createApp({
             }
         },
 
-        /*
-         * Inicia a atualização automática a cada 3 segundos.
-         */
+
         iniciarAtualizacaoAutomatica() {
             this.pararAtualizacaoAutomatica();
 
@@ -105,9 +97,7 @@ createApp({
             }, 3000);
         },
 
-        /*
-         * Encerra a atualização automática.
-         */
+
         pararAtualizacaoAutomatica() {
             if (this.intervaloAtualizacao !== null) {
                 clearInterval(this.intervaloAtualizacao);
@@ -115,9 +105,7 @@ createApp({
             }
         },
 
-        /*
-         * Atualiza a fila e o atendimento atual.
-         */
+
        async atualizarDadosAutomaticamente() {
             if (
                 !this.guicheSelecionado ||
@@ -140,9 +128,7 @@ createApp({
                 this.atualizandoAutomaticamente = false;
             }
         },
-        /*
-         * Consulta os tipos aceitos pelo guichê.
-         */
+
         async carregarTiposGuiche() {
             try {
                 const relacionamentos =
@@ -164,9 +150,7 @@ createApp({
             }
         },
 
-        /*
-         * Consulta as senhas aguardando compatíveis com o guichê.
-         */
+
         async carregarFila() {
             this.carregandoFila = true;
 
@@ -188,10 +172,7 @@ createApp({
             }
         },
 
-        /*
-         * Recupera um atendimento já chamado ou iniciado
-         * pelo guichê selecionado.
-         */
+
         async carregarAtendimentoAtual() {
             try {
                 const senhas = await API.getSenhas();
@@ -217,9 +198,7 @@ createApp({
             }
         },
 
-        /*
-         * Solicita ao backend a próxima senha.
-         */
+
         async chamarProxima() {
             if (!this.guicheSelecionado || this.senhaAtual) {
                 return;
@@ -253,9 +232,7 @@ createApp({
             }
         },
 
-        /*
-         * Inicia o atendimento da senha atual.
-         */
+
         async iniciarAtendimento() {
             if (!this.senhaAtual) {
                 return;
@@ -286,9 +263,7 @@ createApp({
             }
         },
 
-        /*
-         * Finaliza o atendimento da senha atual.
-         */
+
         async finalizarAtendimento() {
             if (!this.senhaAtual) {
                 return;
@@ -320,9 +295,7 @@ createApp({
             }
         },
 
-        /*
-         * Marca a senha atual como ausente.
-         */
+
         async marcarAusente() {
             if (!this.senhaAtual) {
                 return;
@@ -354,9 +327,7 @@ createApp({
             }
         },
 
-        /*
-         * Obtém o nome de um tipo de atendimento pelo ID.
-         */
+
         nomeTipo(tipoId) {
             const tipo = this.tipos.find(
                 tipo => Number(tipo.id) === Number(tipoId)
